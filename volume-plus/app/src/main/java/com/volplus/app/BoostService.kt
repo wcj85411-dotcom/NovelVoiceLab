@@ -8,27 +8,27 @@ import kotlin.math.roundToInt
 import kotlin.math.log10
 
 /**
- * Experimental output-mix effect. Audio session 0 is not guaranteed to be
- * available to third-party apps on modern Android/OEM builds.
+ * Experimental global output-mix effect. Session 0 support is device/OEM dependent.
+ * When the system routes the output mix through Bluetooth, the effect may follow
+ * that route, but Android does not guarantee this for third-party applications.
  */
 class BoostService : Service() {
     private var enhancer: LoudnessEnhancer? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val percent = (intent?.getIntExtra(EXTRA_PERCENT, 100) ?: 100).coerceIn(100, 200)
+        val percent = (intent?.getIntExtra(EXTRA_PERCENT, 100) ?: 100).coerceIn(100, 300)
         try {
             if (percent <= 100) {
                 enhancer?.release()
                 enhancer = null
             } else {
                 val effect = enhancer ?: LoudnessEnhancer(0).also { enhancer = it }
-                // Convert linear amplitude ratio to millibels (1000 mB = 10 dB).
+                // Linear amplitude ratio converted to millibels.
                 val gainMb = (2000.0 * log10(percent / 100.0)).roundToInt()
                 effect.setTargetGain(gainMb)
                 effect.enabled = true
             }
         } catch (_: Throwable) {
-            // The UI remains usable; the device may reject global session 0.
             enhancer?.release()
             enhancer = null
         }

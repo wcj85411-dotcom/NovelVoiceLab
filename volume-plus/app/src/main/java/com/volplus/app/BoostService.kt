@@ -26,7 +26,7 @@ class BoostService : Service() {
             lastStatus = when {
                 result != 0 -> "系统音效引擎拒绝启用（错误码 $result）。"
                 !effect.hasControl() -> "音效已创建，但系统没有把控制权交给本应用；可能没有实际增强。"
-                effect.enabled -> "全局 DynamicsProcessing 已启用，系统已授予控制权（${percent}% / +%.1f dB）。".format(gainDb)
+                effect.enabled -> "全局 DynamicsProcessing 已启用，系统已授予控制权（${percent}%% / +%.1f dB）。".format(gainDb)
                 else -> "系统未能启用全局音效。"
             }
         } catch (t: Throwable) {
